@@ -81,6 +81,29 @@
       }
     },
     {
+      "name": "CORS preflight",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Preflight allows the configured frontend origin', function () { pm.response.to.have.status(200); pm.response.to.have.header('Access-Control-Allow-Origin', 'http://localhost:3000'); pm.response.to.have.header('Access-Control-Allow-Credentials', 'true'); pm.expect(pm.response.headers.get('Access-Control-Allow-Methods')).to.include('POST'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          { "key": "Origin", "value": "http://localhost:3000" },
+          { "key": "Access-Control-Request-Method", "value": "POST" },
+          { "key": "Access-Control-Request-Headers", "value": "content-type" }
+        ],
+        "url": "{{baseUrl}}/api/pets"
+      }
+    },
+    {
       "name": "Get created pet",
       "event": [
         {
