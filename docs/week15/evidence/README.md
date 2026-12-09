@@ -1,6 +1,8 @@
 # Week 15 evidence
 
-No screenshots, session cookies, CSRF tokens, real credentials, or password hashes are included.
+The local terminal capture [Invalid_201.png](./Invalid_201.png) records a fictional manager-created pet returning HTTP 201. It contains no credential value, session cookie, or CSRF token. This is local API evidence and does not verify MySQL deployment.
+
+Session cookies, CSRF tokens, real credentials, and password hashes are not included.
 
 ## Automated security/API evidence
 
