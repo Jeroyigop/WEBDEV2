@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.corales.webdev2.catalog.exception.CatalogRequestValidationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -31,13 +34,24 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.NOT_FOUND, exception.getMessage(), null);
     }
 
-    @ExceptionHandler(PetConflictException.class)
-    public ResponseEntity<ErrorResponse> handleConflict(PetConflictException exception) {
+    @ExceptionHandler(ResourceConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(ResourceConflictException exception) {
         return error(HttpStatus.CONFLICT, exception.getMessage(), null);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException exception) {
+        return error(HttpStatus.CONFLICT, "The request conflicts with an existing resource.", null);
     }
 
     @ExceptionHandler(PetRequestValidationException.class)
     public ResponseEntity<ErrorResponse> handleRequestValidation(PetRequestValidationException exception) {
+        return error(HttpStatus.BAD_REQUEST, "Request validation failed.",
+                List.of(new ApiFieldError(exception.getField(), exception.getMessage())));
+    }
+
+    @ExceptionHandler(CatalogRequestValidationException.class)
+    public ResponseEntity<ErrorResponse> handleCatalogRequestValidation(CatalogRequestValidationException exception) {
         return error(HttpStatus.BAD_REQUEST, "Request validation failed.",
                 List.of(new ApiFieldError(exception.getField(), exception.getMessage())));
     }
