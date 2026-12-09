@@ -453,8 +453,23 @@ function beginPetEdit(pet) {
   petForm.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
+function confirmDelete(message) {
+  const dialog = document.querySelector("#delete-dialog");
+  document.querySelector("#delete-dialog-message").textContent = message;
+  if (typeof dialog.showModal !== "function") {
+    return Promise.resolve(false);
+  }
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", function handleClose() {
+      dialog.removeEventListener("close", handleClose);
+      resolve(dialog.returnValue === "confirm");
+    }, { once: true });
+  });
+}
+
 async function deletePet(pet) {
-  if (!window.confirm(`Delete pet "${pet.name}" (#${pet.id})? Visit history may prevent deletion.`)) return;
+  if (!(await confirmDelete(`Delete pet "${pet.name}" (#${pet.id})? Visit history may prevent deletion.`))) return;
   try {
     await request(`/api/pets/${encodeURIComponent(String(pet.id))}`, { method: "DELETE" });
     if (editingPetId === pet.id) resetPetEditor();
@@ -489,7 +504,7 @@ function beginOwnerEdit(owner) {
 }
 
 async function deleteOwner(owner) {
-  if (!window.confirm(`Delete owner "${owner.fullName}" (#${owner.id})? Visit history may prevent deletion.`)) return;
+  if (!(await confirmDelete(`Delete owner "${owner.fullName}" (#${owner.id})? Visit history may prevent deletion.`))) return;
   try {
     await request(`/api/owners/${encodeURIComponent(String(owner.id))}`, { method: "DELETE" });
     if (editingOwnerId === owner.id) resetOwnerEditor();

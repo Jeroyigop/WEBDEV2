@@ -202,6 +202,17 @@
       </section>
     </div>
 
+    <dialog id="delete-dialog" class="delete-dialog" aria-labelledby="delete-dialog-title">
+      <form method="dialog" class="delete-dialog-form">
+        <h2 id="delete-dialog-title">Confirm deletion</h2>
+        <p id="delete-dialog-message"></p>
+        <div class="form-actions">
+          <button class="button button-secondary" value="cancel">Cancel</button>
+          <button class="button button-danger" id="delete-dialog-confirm" value="confirm">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
     <footer class="page-footer">
       <span>All changes are sent to the Spring Boot API.</span>
       <span>MySQL remains the persistent source of truth.</span>
