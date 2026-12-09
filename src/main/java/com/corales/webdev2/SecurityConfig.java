@@ -44,7 +44,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
                         .requestMatchers("/", "/index.html", "/styles.css", "/app.js", "/favicon.ico", "/error")
                         .permitAll()
-                        .requestMatchers("/api/csrf", "/api/login", "/api/logout").permitAll()
+                        .requestMatchers("/api/csrf", "/api/login", "/api/logout", "/api/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("READER", "MANAGER")
                         .requestMatchers("/api/**").hasRole("MANAGER")
                         .anyRequest().denyAll())

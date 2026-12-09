@@ -1,0 +1,25 @@
+Week 17 clean build and packaged start evidence
+Date: 2026-12-09
+
+Command:
+  .\mvnw.cmd clean verify
+
+Result:
+  Tests run: 28
+  Failures: 0
+  Errors: 0
+  Skipped: 2
+  Skipped tests: live MySQL transaction pair, gated by missing disposable W16/W17 MySQL credentials
+  Artifact: C:\Users\User\WEBDEV2\target\webdev2-0.0.1-SNAPSHOT.jar
+  Maven result: BUILD SUCCESS
+
+Packaged command:
+  java -jar .\target\webdev2-0.0.1-SNAPSHOT.jar
+
+Packaged H2 rehearsal:
+  Frontend / returned HTTP 200
+  /api/health returned {"status":"UP","database":"database reachable"}
+  /api/csrf returned HTTP 200
+  Protected /api/pets without authentication returned HTTP 401
+
+No passwords, cookies, CSRF tokens, or database secrets are recorded here.

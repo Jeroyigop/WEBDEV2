@@ -1,5 +1,15 @@
 # Pet REST API
 
+## Release health
+
+`GET /api/health` is public and returns `200` with a safe startup/dependency result:
+
+```json
+{"status":"UP","database":"database reachable"}
+```
+
+This is a database-backed smoke check, not a proof of every workflow. It does not expose credentials, SQL, versions, or exception details. For an unhealthy application or unreachable database, the request is not expected to complete or may return an unexpected-error response.
+
 Base URL: `http://localhost:8080`
 Resource: `/api/pets`
 
