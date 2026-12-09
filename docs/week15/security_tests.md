@@ -2,7 +2,7 @@
 
 ## Executed results
 
-The matrix below reflects the passing `SecurityIntegrationTests` on isolated H2. Login and protected requests use actual Spring Security form login and `MockHttpSession`; write requests use the session CSRF token except where the test explicitly omits or corrupts it. The fixture accounts are fictional, test-only values created in H2 and are not usable in the normal MySQL application profile. The full Maven suite completed **18 tests, 0 failures, 0 errors**: 9 security tests, 3 Week 14 regressions, and 6 prior API regressions.
+The matrix below reflects the passing `SecurityIntegrationTests` on isolated H2. Login and protected requests use actual Spring Security form login and `MockHttpSession`; write requests use the session CSRF token except where the test explicitly omits or corrupts it. The fixture accounts are fictional, test-only values created in H2 and are not usable in the normal MySQL application profile. The full Maven suite completed **18 tests, 0 failures, 0 errors**: 9 security tests and 9 existing CRUD/API regressions.
 
 | # | Identity / role | Request and CSRF context | Actual status | UI/database result |
 |---|---|---|---:|---|

@@ -46,4 +46,4 @@ The `POST /api/pet-intakes` endpoint remains a single manager-only business oper
 
 The Week 15 security integration class exercises real form login and a session, then distinguishes anonymous `401`, invalid-password `401`, reader read access, valid-CSRF reader mutation denial (`403`), missing/invalid-CSRF denial (`403`), manager CRUD persistence (`201`/`200`/`204`), and logout invalidation (`204` followed by `401`). Test-only accounts use isolated H2 and test-only values. The test result and UI observations are summarized in [security_tests.md](./security_tests.md) and [evidence/README.md](./evidence/README.md).
 
-H2 evidence is not MySQL evidence. The Week 14 intake transaction remains regression-tested against H2; a live MySQL row/grant comparison is still marked pending until run against the disposable lab database.
+H2 evidence is not MySQL evidence. Existing intake and CRUD workflows remain regression-tested against H2; a live MySQL row/grant comparison is still marked pending until run against the disposable lab database.
