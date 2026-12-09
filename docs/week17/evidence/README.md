@@ -2,7 +2,9 @@
 
 This folder records the tested branch state without retaining secrets.
 
-- Clean build and test evidence: see `test-output.txt` after generation
+- Clean build summary: [build-and-start.txt](build-and-start.txt)
+- Maven test and local H2 configuration output: [build-and-startup-output.txt](build-and-startup-output.txt)
+- Manager session screenshot: [aut_Manager.png](aut_Manager.png); it shows the account name only, not its password or session data.
 - Packaged artifact: `target/webdev2-0.0.1-SNAPSHOT.jar`
 - UAT scenarios: [uat.md](../uat.md)
 - Setup reproduction: [setup.md](../setup.md)
