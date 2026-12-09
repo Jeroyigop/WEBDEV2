@@ -2,6 +2,8 @@ package com.corales.webdev2;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -48,13 +50,14 @@ class PetRestApiIntegrationTests {
 
     @Test
     void completeCrudWorkflowReturnsExpectedStatusesAndLocation() throws Exception {
-        mockMvc.perform(get("/api/pets"))
+        mockMvc.perform(get("/api/pets").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.content.length()").value(0))
                 .andExpect(jsonPath("$.totalElements").value(0));
 
-        MvcResult created = mockMvc.perform(post("/api/pets")
+        MvcResult created = mockMvc.perform(post("/api/pets").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"microchipNumber":"CHIP-W10-001","name":"Clover","species":"Rabbit","breed":"Holland Lop"}
@@ -67,13 +70,14 @@ class PetRestApiIntegrationTests {
 
         String location = created.getResponse().getHeader("Location");
         String id = location.substring(location.lastIndexOf('/') + 1);
-        mockMvc.perform(get("/api/pets"))
+        mockMvc.perform(get("/api/pets").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].microchipNumber").value("CHIP-W10-001"));
-        mockMvc.perform(get("/api/pets/{id}", id))
+        mockMvc.perform(get("/api/pets/{id}", id).with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Clover"));
-        mockMvc.perform(put("/api/pets/{id}", id)
+        mockMvc.perform(put("/api/pets/{id}", id).with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"microchipNumber":"CHIP-W10-001","name":"Clover Updated","species":"Rabbit","breed":"Mini Lop"}
@@ -81,7 +85,8 @@ class PetRestApiIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Clover Updated"))
                 .andExpect(jsonPath("$.breed").value("Mini Lop"));
-        mockMvc.perform(patch("/api/pets/{id}", id)
+        mockMvc.perform(patch("/api/pets/{id}", id).with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"name":"Clover Patched"}
@@ -90,13 +95,15 @@ class PetRestApiIntegrationTests {
                 .andExpect(jsonPath("$.name").value("Clover Patched"))
                 .andExpect(jsonPath("$.species").value("Rabbit"))
                 .andExpect(jsonPath("$.breed").value("Mini Lop"));
-        mockMvc.perform(delete("/api/pets/{id}", id))
+        mockMvc.perform(delete("/api/pets/{id}", id).with(csrf())
+                .with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isNoContent());
-        mockMvc.perform(delete("/api/pets/{id}", id))
+        mockMvc.perform(delete("/api/pets/{id}", id).with(csrf())
+                .with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/pets/{id}", id))
+        mockMvc.perform(get("/api/pets/{id}", id).with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/pets/{id}", id))
+        mockMvc.perform(get("/api/pets/{id}", id).with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value(containsString("not found")))
@@ -128,13 +135,18 @@ class PetRestApiIntegrationTests {
         String request = """
                 {"microchipNumber":"CHIP-W10-DUP","name":"Milo","species":"Cat","breed":"Domestic"}
                 """;
-        mockMvc.perform(post("/api/pets").contentType(MediaType.APPLICATION_JSON).content(request))
+        mockMvc.perform(post("/api/pets").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
+                .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isCreated());
-        mockMvc.perform(post("/api/pets").contentType(MediaType.APPLICATION_JSON).content(request))
+        mockMvc.perform(post("/api/pets").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
+                .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(containsString("microchip")))
                 .andExpect(jsonPath("$.status").value(409));
-        mockMvc.perform(post("/api/pets")
+        mockMvc.perform(post("/api/pets").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"microchipNumber":"","name":"Milo","species":"Cat","breed":"Domestic"}
@@ -156,7 +168,8 @@ class PetRestApiIntegrationTests {
                 new Pet("CHIP-W11-006", "Luna", "Rabbit", "Mini Rex"),
                 new Pet("CHIP-W11-007", "Scout", "Dog", "Collie")));
 
-        mockMvc.perform(get("/api/pets?page=0&size=2&sort=name,asc"))
+        mockMvc.perform(get("/api/pets?page=0&size=2&sort=name,asc")
+                .with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(2))
                 .andExpect(jsonPath("$.content[0].name").value("Clover"))
@@ -164,12 +177,12 @@ class PetRestApiIntegrationTests {
                 .andExpect(jsonPath("$.totalPages").value(4))
                 .andExpect(jsonPath("$.size").value(2));
 
-        mockMvc.perform(get("/api/pets?species=Rabbit"))
+        mockMvc.perform(get("/api/pets?species=Rabbit").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(3))
                 .andExpect(jsonPath("$.content[0].species").value("Rabbit"));
 
-        mockMvc.perform(get("/api/pets?size=999"))
+        mockMvc.perform(get("/api/pets?size=999").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size").value(100))
                 .andExpect(jsonPath("$.totalElements").value(7));
@@ -188,7 +201,7 @@ class PetRestApiIntegrationTests {
 
     @Test
     void invalidPaginationReturnsFieldLevelBadRequest() throws Exception {
-        mockMvc.perform(get("/api/pets?page=-1"))
+        mockMvc.perform(get("/api/pets?page=-1").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.errors[0].field").value("page"));

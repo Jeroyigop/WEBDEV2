@@ -1,11 +1,99 @@
 {
   "info": {
     "_postman_id": "80bd0e12-d725-4575-91c3-2b47fee17f82",
-    "name": "WEBDEV2 Pet Clinic API - Week 11 and 14",
-    "description": "Pet API regression plus Week 14 owner CRUD, visit relationships, and atomic new-patient intake checks.",
+    "name": "WEBDEV2 Pet Clinic API - Week 11 to 15",
+    "description": "Pet and owner CRUD, visit relationships, atomic intake, and Week 15 session/role/CSRF checks. Configure managerUsername, managerPassword, readerUsername, and readerPassword in a local Postman environment; do not save credentials in this collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "Week 15 - Manager session setup (run first)",
+      "item": [
+        {
+          "name": "Get CSRF token before login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Anonymous CSRF bootstrap is available', function () { pm.response.to.have.status(200); const csrf = pm.response.json(); pm.expect(csrf.headerName).to.eql('X-CSRF-TOKEN'); pm.collectionVariables.set('csrfToken', csrf.token); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/csrf"
+          }
+        },
+        {
+          "name": "Manager login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Manager login succeeds without exposing a password', function () { pm.response.to.have.status(200); const user = pm.response.json(); pm.expect(user.role).to.eql('MANAGER'); pm.collectionVariables.set('signedInRole', user.role); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "{{managerUsername}}" },
+                { "key": "password", "value": "{{managerPassword}}" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "Refresh CSRF token after login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authenticated CSRF token is refreshed', function () { pm.response.to.have.status(200); pm.collectionVariables.set('csrfToken', pm.response.json().token); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/csrf"
+          }
+        },
+        {
+          "name": "Check current manager",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Current-user endpoint reports the authenticated manager', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('MANAGER'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/me"
+          }
+        }
+      ]
+    },
     {
       "name": "Create pet",
       "event": [
@@ -534,6 +622,170 @@
           }
         }
       ]
+    },
+    {
+      "name": "Week 15 - Reader role enforcement (run after manager CRUD)",
+      "item": [
+        {
+          "name": "Sign out manager",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Manager session is invalidated', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/api/logout"
+          }
+        },
+        {
+          "name": "Get CSRF token for reader login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Anonymous CSRF token is available', function () { pm.response.to.have.status(200); pm.collectionVariables.set('csrfToken', pm.response.json().token); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/csrf"
+          }
+        },
+        {
+          "name": "Reader login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reader login succeeds with read-only role', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('READER'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "{{readerUsername}}" },
+                { "key": "password", "value": "{{readerPassword}}" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "Refresh CSRF token after reader login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reader CSRF token refreshed', function () { pm.response.to.have.status(200); pm.collectionVariables.set('csrfToken', pm.response.json().token); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/csrf"
+          }
+        },
+        {
+          "name": "Reader can list pets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reader role has read permission', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pets?page=0&size=10"
+          }
+        },
+        {
+          "name": "Reader mutation is forbidden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Valid-CSRF reader mutation is forbidden', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"microchipNumber\":\"W15-READER-DENIED\",\"name\":\"Denied Pet\",\"species\":\"Cat\",\"breed\":\"Domestic\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pets"
+          }
+        },
+        {
+          "name": "Sign out reader",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reader session is invalidated', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/api/logout"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(pm.request.method)) {",
+          "  const csrfToken = pm.collectionVariables.get('csrfToken');",
+          "  if (csrfToken) pm.request.headers.upsert({ key: 'X-CSRF-TOKEN', value: csrfToken });",
+          "}"
+        ]
+      }
     }
   ],
   "variable": [
@@ -548,6 +800,11 @@
     { "key": "visitMicrochip", "value": "" },
     { "key": "intakeMicrochip", "value": "" },
     { "key": "intakeEmail", "value": "" },
-    { "key": "rollbackMicrochip", "value": "" }
+    { "key": "rollbackMicrochip", "value": "" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "managerUsername", "value": "" },
+    { "key": "managerPassword", "value": "" },
+    { "key": "readerUsername", "value": "" },
+    { "key": "readerPassword", "value": "" }
   ]
 }

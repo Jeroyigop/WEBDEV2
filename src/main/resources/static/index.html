@@ -15,7 +15,7 @@
       <span class="brand-mark" aria-hidden="true">P</span>
       <span>Pet Registry</span>
     </a>
-    <span class="header-note">Clinic records · connected to the REST API</span>
+    <span class="header-note" id="header-note">Sign in to access clinic records.</span>
   </header>
 
   <main class="page-shell">
@@ -25,7 +25,27 @@
       <p class="intro-copy">Manage pets and owners, link visits to current records, and register new-patient intake as one transaction.</p>
     </section>
 
-    <div class="dashboard-grid">
+    <section class="panel auth-panel" aria-labelledby="auth-heading">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Protected clinic workspace</p><h2 id="auth-heading">Sign in</h2></div>
+      </div>
+      <form id="login-form" class="data-form">
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" autocomplete="username" maxlength="64" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">Sign in</button>
+        </div>
+      </form>
+      <div id="session-actions" class="form-actions" hidden>
+        <span id="session-identity" class="session-identity"></span>
+        <button class="button button-quiet" id="logout-button" type="button">Sign out</button>
+      </div>
+      <p class="status-message" id="auth-status" role="status" aria-live="polite">Sign in with a provisioned clinic account.</p>
+    </section>
+
+    <div class="dashboard-grid" id="dashboard" hidden>
       <section class="panel" aria-labelledby="pets-heading">
         <div class="panel-heading">
           <div><p class="eyebrow">Registry</p><h2 id="pets-heading">Pets</h2></div>
@@ -57,7 +77,7 @@
         <dl class="detail-list" id="detail-list"></dl>
       </section>
 
-      <section class="panel" aria-labelledby="pet-form-heading">
+      <section class="panel" data-manager-only aria-labelledby="pet-form-heading">
         <div class="panel-heading">
           <div><p class="eyebrow">Persisted CRUD</p><h2 id="pet-form-heading">Add a pet</h2></div>
         </div>
@@ -87,7 +107,7 @@
         <ul class="record-list" id="owner-list" aria-busy="true"></ul>
       </section>
 
-      <section class="panel" aria-labelledby="owner-form-heading">
+      <section class="panel" data-manager-only aria-labelledby="owner-form-heading">
         <div class="panel-heading">
           <div><p class="eyebrow">Persisted CRUD</p><h2 id="owner-form-heading">Add an owner</h2></div>
         </div>
@@ -115,7 +135,7 @@
         <ul class="record-list" id="visit-list" aria-busy="true"></ul>
       </section>
 
-      <section class="panel" aria-labelledby="visit-form-heading">
+      <section class="panel" data-manager-only aria-labelledby="visit-form-heading">
         <div class="panel-heading">
           <div><p class="eyebrow">API-backed relationship selector</p><h2 id="visit-form-heading">Record a visit</h2></div>
         </div>
@@ -137,7 +157,7 @@
         </form>
       </section>
 
-      <section class="panel intake-panel" aria-labelledby="intake-heading">
+      <section class="panel intake-panel" data-manager-only aria-labelledby="intake-heading">
         <div class="panel-heading">
           <div><p class="eyebrow">Atomic business workflow</p><h2 id="intake-heading">New-patient intake</h2></div>
         </div>

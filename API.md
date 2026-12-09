@@ -249,16 +249,33 @@ Responses: `201 Created` with `PetIntakeResponse` containing `pet`, `owner`, and
 
 The vanilla JavaScript frontend is served by Spring Boot at `http://localhost:8080/`. It supports pet and owner create/list/detail/update/delete, lists visits, and uses backend-loaded pet and owner selectors when recording a visit. `PUT` sends a complete editable representation; the existing Pet API `PATCH` changes only supplied fields. Deletes require browser confirmation, handle the API's `204` response without parsing JSON, and display `409` if visit history prevents removal. New-patient intake submits one request to `/api/pet-intakes`, not independent pet/owner/visit writes.
 
-The browser uses the page's current origin as its API base by default. When the frontend and API are served from the same origin, CORS does not apply. If you serve the frontend from a separate development origin, configure the public API base in `index.html` and make sure that exact origin is allowed by `WebConfig`. Request failures preserve form contents; HTML error pages are not inserted into the DOM.
+The browser uses the page's current origin as its API base by default. When the frontend and API are served from the same origin, CORS does not apply. Request failures preserve form contents; HTML error pages are not inserted into the DOM.
 
 ## Validation and CORS
 
 Request DTOs use Bean Validation and controller request bodies are validated with `@Valid`. The global exception handler returns the same `ErrorResponse` structure for validation, not-found, conflict, malformed-body, and unexpected errors.
 
-CORS applies to `/api/**`. It allows origin `http://localhost:3000`, credentials, all request headers, and `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, and `OPTIONS`.
+CORS applies to `/api/**`. It allows origin `http://localhost:3000`, credentials, all request headers, and `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, and `OPTIONS`. The Week 15 browser helper deliberately uses `credentials: "same-origin"`; run the authenticated UI at the API's origin. The CORS mapping is not proof that session cookies work from a separate frontend origin. Supporting one would require `credentials: "include"`, compatible cookie settings, and explicit cross-origin session/CSRF testing.
 
 ```powershell
 curl.exe -i -X OPTIONS http://localhost:8080/api/pets -H "Origin: http://localhost:3000" -H "Access-Control-Request-Method: POST"
 ```
 
 The response includes `Access-Control-Allow-Origin: http://localhost:3000`.
+
+## Week 15 authentication and authorization
+
+The browser uses Spring Security server-side sessions. The session cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` when `SESSION_COOKIE_SECURE=true` (set this behind HTTPS). The browser sends same-origin requests and keeps the CSRF token in memory only; it does not store passwords, tokens, or session identifiers in local storage.
+
+| Request | Access | Contract |
+|---|---|---|
+| `GET /api/csrf` | Public bootstrap | `200` JSON `{ "headerName": "X-CSRF-TOKEN", "token": "..." }`; creates/loads the session CSRF token |
+| `POST /api/login` | Public, CSRF required | Form-urlencoded `username` and `password`; `200` JSON `{ "username": "...", "role": "READER\|MANAGER" }` or generic `401` JSON on invalid credentials |
+| `GET /api/me` | Authenticated | `200` JSON `{ "username": "...", "role": "READER\|MANAGER" }`; anonymous requests receive structured `401` |
+| `POST /api/logout` | Any authenticated role, CSRF required | `204 No Content`; invalidates the session |
+| `GET /api/**` other than the public CSRF endpoint | `READER` or `MANAGER` | Existing read response; anonymous requests receive structured `401` |
+| Mutating `/api/**` requests | `MANAGER` only, CSRF required | Existing create/update/delete/workflow response; insufficient role receives structured `403` |
+
+For each login, first call `GET /api/csrf`, then submit `POST /api/login` with the returned header name and token. After login, fetch `/api/csrf` again and use the fresh token on every `POST`, `PUT`, `PATCH`, and `DELETE`, including logout. A `403` may indicate either a missing/invalid CSRF token or an authenticated role denial; verify role authorization with a valid token. An expired session returns JSON `401`, not an HTML redirect.
+
+There is no public registration or client-selected role. Provision local fictional accounts by setting both `APP_READER_USERNAME`/`APP_READER_PASSWORD` and `APP_MANAGER_USERNAME`/`APP_MANAGER_PASSWORD` in the process environment. The startup bootstrap creates missing accounts with BCrypt hashes and fixed roles; it does not update an existing account's password. Passwords must be at least 12 characters. Do not put credentials in this collection, source control, or screenshots. See [docs/week15/checkpoint.md](docs/week15/checkpoint.md) for local setup and MySQL account privileges.

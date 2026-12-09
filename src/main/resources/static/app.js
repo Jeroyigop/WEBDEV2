@@ -21,12 +21,18 @@ const petSelect = document.querySelector("#visit-pet");
 const ownerSelect = document.querySelector("#visit-owner");
 const petForm = document.querySelector("#pet-form");
 const ownerForm = document.querySelector("#owner-form");
+const loginForm = document.querySelector("#login-form");
+const dashboard = document.querySelector("#dashboard");
+const sessionActions = document.querySelector("#session-actions");
+const authStatus = document.querySelector("#auth-status");
 
 let currentPage = 0;
 let currentSpecies = "";
 let lastPage = 0;
 let editingPetId = null;
 let editingOwnerId = null;
+let currentUser = null;
+let csrfToken = null;
 
 class ApiError extends Error {
   constructor(status, message, details) {
@@ -37,15 +43,27 @@ class ApiError extends Error {
 }
 
 async function request(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const headers = {
+    Accept: "application/json",
+    ...options.headers
+  };
+  if (options.body && !headers["Content-Type"]) {
+    headers["Content-Type"] = options.body instanceof URLSearchParams
+      ? "application/x-www-form-urlencoded"
+      : "application/json";
+  }
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+    const csrf = await getCsrfToken();
+    headers[csrf.headerName] = csrf.token;
+  }
+
   let response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       ...options,
-      headers: {
-        Accept: "application/json",
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
-        ...options.headers
-      }
+      credentials: "same-origin",
+      headers
     });
   } catch {
     throw new Error("Cannot reach the API. Check the application and try again.");
@@ -69,9 +87,97 @@ async function request(path, options = {}) {
     const message = body && typeof body === "object" && typeof body.message === "string"
       ? body.message
       : `Request failed (${response.status}).`;
+    if (response.status === 401) {
+      setSignedOut("Your session expired or is not signed in. Sign in to continue.");
+    }
     throw new ApiError(response.status, message, body);
   }
   return body;
+}
+
+async function getCsrfToken(forceRefresh = false) {
+  if (csrfToken && !forceRefresh) return csrfToken;
+  let response;
+  try {
+    response = await fetch(`${API_BASE}/api/csrf`, {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" }
+    });
+  } catch {
+    throw new Error("Cannot reach the API to initialize session security.");
+  }
+  if (!response.ok) throw new ApiError(response.status, `Could not load CSRF token (${response.status}).`);
+  const body = await response.json();
+  if (!body || typeof body.headerName !== "string" || typeof body.token !== "string") {
+    throw new Error("The API returned an invalid CSRF token response.");
+  }
+  csrfToken = body;
+  return csrfToken;
+}
+
+function clearDashboardData() {
+  petList.replaceChildren();
+  ownerList.replaceChildren();
+  visitList.replaceChildren();
+  detailList.replaceChildren();
+  resetPetEditor();
+  resetOwnerEditor();
+  document.querySelector("#visit-form").reset();
+  document.querySelector("#intake-form").reset();
+  petSelect.replaceChildren(new Option("Sign in to load pets", ""));
+  ownerSelect.replaceChildren(new Option("Sign in to load owners", ""));
+  editingPetId = null;
+  editingOwnerId = null;
+  setStatus(listStatus, "");
+  setStatus(ownerListStatus, "");
+  setStatus(visitListStatus, "");
+  setStatus(detailStatus, "Sign in to view pet details.");
+}
+
+function setSignedOut(message) {
+  currentUser = null;
+  csrfToken = null;
+  dashboard.hidden = true;
+  loginForm.hidden = false;
+  sessionActions.hidden = true;
+  document.querySelector("#header-note").textContent = "Sign in to access clinic records.";
+  document.querySelectorAll("[data-manager-only]").forEach((section) => {
+    section.hidden = true;
+  });
+  clearDashboardData();
+  if (message) setStatus(authStatus, message, false);
+}
+
+async function initializeAuth() {
+  try {
+    await getCsrfToken(true);
+    const user = await request("/api/me");
+    await setSignedIn(user);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      setSignedOut("Sign in with a provisioned clinic account.");
+      return;
+    }
+    setSignedOut("The clinic API is unavailable. You can retry signing in when it is back online.");
+    setStatus(authStatus, error.message || "Could not initialize the session.", true);
+  }
+}
+
+async function setSignedIn(user) {
+  if (!user || typeof user.username !== "string" || !["READER", "MANAGER"].includes(user.role)) {
+    throw new Error("The API returned an invalid current-user response.");
+  }
+  currentUser = user;
+  loginForm.hidden = true;
+  sessionActions.hidden = false;
+  dashboard.hidden = false;
+  document.querySelector("#session-identity").textContent = `${user.username} · ${user.role}`;
+  document.querySelector("#header-note").textContent = `Signed in as ${user.username} · ${user.role}`;
+  document.querySelectorAll("[data-manager-only]").forEach((section) => {
+    section.hidden = user.role !== "MANAGER";
+  });
+  setStatus(authStatus, "Signed in. Clinic records are loaded from the API.");
+  await refreshAll();
 }
 
 function setStatus(element, message, isError = false) {
@@ -134,6 +240,7 @@ function createPetRow(pet) {
   summary.append(text, meta, id);
   summary.addEventListener("click", () => loadPet(pet.id));
   actions.className = "record-actions";
+  actions.hidden = !currentUser || currentUser.role !== "MANAGER";
   actions.append(
     actionButton("Edit", "edit-button", () => beginPetEdit(pet)),
     actionButton("Delete", "delete-button", () => deletePet(pet))
@@ -156,6 +263,7 @@ function createOwnerRow(owner) {
   email.textContent = owner.email;
   summary.append(name, email);
   actions.className = "record-actions";
+  actions.hidden = !currentUser || currentUser.role !== "MANAGER";
   actions.append(
     actionButton("Edit", "edit-button", () => beginOwnerEdit(owner)),
     actionButton("Delete", "delete-button", () => deleteOwner(owner))
@@ -429,6 +537,47 @@ document.querySelector("#lookup-form").addEventListener("submit", (event) => {
 document.querySelector("#cancel-pet-edit").addEventListener("click", resetPetEditor);
 document.querySelector("#cancel-owner-edit").addEventListener("click", resetOwnerEditor);
 
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submitButton = loginForm.querySelector('button[type="submit"]');
+  if (submitButton.disabled || !loginForm.reportValidity()) return;
+  submitButton.disabled = true;
+  const credentials = new URLSearchParams({
+    username: loginForm.elements.username.value.trim(),
+    password: loginForm.elements.password.value
+  });
+  try {
+    await getCsrfToken(true);
+    const user = await request("/api/login", { method: "POST", body: credentials });
+    csrfToken = null;
+    await getCsrfToken(true);
+    loginForm.reset();
+    await setSignedIn(user);
+  } catch (error) {
+    loginForm.elements.password.value = "";
+    setStatus(authStatus, error.status === 401
+      ? "Invalid username or password."
+      : error.message || "Sign-in failed. Check the API and try again.", true);
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+document.querySelector("#logout-button").addEventListener("click", async () => {
+  const button = document.querySelector("#logout-button");
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    await request("/api/logout", { method: "POST" });
+    setSignedOut("You have signed out.");
+    await getCsrfToken(true);
+  } catch (error) {
+    setStatus(authStatus, errorMessage(error), true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 petForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const submitButton = petForm.querySelector('button[type="submit"]');
@@ -554,4 +703,4 @@ document.querySelector("#intake-form").addEventListener("submit", async (event) 
   }
 });
 
-refreshAll();
+initializeAuth();

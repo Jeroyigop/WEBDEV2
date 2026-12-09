@@ -18,6 +18,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-width: 320px;
   margin: 0;
@@ -369,6 +373,18 @@ button:focus-visible,
 .dashboard-grid > .panel {
   min-width: 0;
   min-height: 0;
+}
+
+.auth-panel {
+  max-width: 520px;
+  min-height: 0;
+  margin-bottom: 20px;
+}
+
+.session-identity {
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .intake-panel {

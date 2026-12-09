@@ -1,6 +1,8 @@
 package com.corales.webdev2;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -51,7 +53,8 @@ class Week14ApiIntegrationTests {
         String petBody = """
                 {"microchipNumber":"W14-CRUD-001","name":"Clover","species":"Rabbit","breed":"Holland Lop"}
                 """;
-        String petLocation = mockMvc.perform(post("/api/pets")
+        String petLocation = mockMvc.perform(post("/api/pets").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(petBody))
                 .andExpect(status().isCreated())
@@ -59,18 +62,20 @@ class Week14ApiIntegrationTests {
                 .andReturn().getResponse().getHeader("Location");
         String petId = petLocation.substring(petLocation.lastIndexOf('/') + 1);
 
-        mockMvc.perform(put("/api/pets/{id}", petId)
+        mockMvc.perform(put("/api/pets/{id}", petId).with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"microchipNumber":"W14-CRUD-001","name":"Clover Updated","species":"Rabbit","breed":"Mini Lop"}
                         """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Clover Updated"));
-        mockMvc.perform(get("/api/pets/{id}", petId))
+        mockMvc.perform(get("/api/pets/{id}", petId).with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.breed").value("Mini Lop"));
 
-        String ownerLocation = mockMvc.perform(post("/api/owners")
+        String ownerLocation = mockMvc.perform(post("/api/owners").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"fullName":"Mika Santos","email":"mika@example.test","phone":"09170000001"}
@@ -80,32 +85,36 @@ class Week14ApiIntegrationTests {
                 .andReturn().getResponse().getHeader("Location");
         String ownerId = ownerLocation.substring(ownerLocation.lastIndexOf('/') + 1);
 
-        mockMvc.perform(put("/api/owners/{id}", ownerId)
+        mockMvc.perform(put("/api/owners/{id}", ownerId).with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"fullName":"Mika Updated","email":"mika@example.test","phone":"09170000002"}
                         """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Mika Updated"));
-        mockMvc.perform(get("/api/owners?page=0&size=10"))
+        mockMvc.perform(get("/api/owners?page=0&size=10").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].email").value("mika@example.test"));
 
-        mockMvc.perform(post("/api/owners")
+        mockMvc.perform(post("/api/owners").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"fullName":"","email":"not-an-email","phone":""}
                         """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors").isArray());
-        mockMvc.perform(get("/api/owners/99999"))
+        mockMvc.perform(get("/api/owners/99999").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isNotFound());
 
-        mockMvc.perform(delete("/api/pets/{id}", petId))
+        mockMvc.perform(delete("/api/pets/{id}", petId).with(csrf())
+                .with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isNoContent());
-        mockMvc.perform(delete("/api/owners/{id}", ownerId))
+        mockMvc.perform(delete("/api/owners/{id}", ownerId).with(csrf())
+                .with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isNoContent());
-        mockMvc.perform(get("/api/pets/{id}", petId))
+        mockMvc.perform(get("/api/pets/{id}", petId).with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isNotFound());
     }
 
@@ -114,14 +123,15 @@ class Week14ApiIntegrationTests {
         Pet pet = petRepository.saveAndFlush(new Pet("W14-VISIT-001", "Scout", "Dog", "Beagle"));
         PetOwner owner = ownerRepository.saveAndFlush(new PetOwner("Nina Reyes", "nina@example.test", null));
 
-        mockMvc.perform(get("/api/pets?page=0&size=10"))
+        mockMvc.perform(get("/api/pets?page=0&size=10").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(pet.getId()));
-        mockMvc.perform(get("/api/owners?page=0&size=10"))
+        mockMvc.perform(get("/api/owners?page=0&size=10").with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(owner.getId()));
 
-        mockMvc.perform(post("/api/visits")
+        mockMvc.perform(post("/api/visits").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"petId":%d,"ownerId":%d,"visitAt":"2026-12-08T10:00:00","visitType":"Examination","notes":"First visit","fee":250.00}
@@ -130,10 +140,12 @@ class Week14ApiIntegrationTests {
                 .andExpect(jsonPath("$.petId").value(pet.getId()))
                 .andExpect(jsonPath("$.ownerId").value(owner.getId()));
 
-        mockMvc.perform(delete("/api/pets/{id}", pet.getId()))
+        mockMvc.perform(delete("/api/pets/{id}", pet.getId()).with(csrf())
+                .with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(containsString("visit history")));
-        mockMvc.perform(delete("/api/owners/{id}", owner.getId()))
+        mockMvc.perform(delete("/api/owners/{id}", owner.getId()).with(csrf())
+                .with(user("integration-manager").roles("MANAGER")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(containsString("visit history")));
     }
@@ -150,7 +162,8 @@ class Week14ApiIntegrationTests {
                   "fee":250.00
                 }
                 """;
-        mockMvc.perform(post("/api/pet-intakes")
+        mockMvc.perform(post("/api/pet-intakes").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(successfulIntake))
                 .andExpect(status().isCreated())
@@ -172,7 +185,8 @@ class Week14ApiIntegrationTests {
                   "fee":0.00
                 }
                 """;
-        mockMvc.perform(post("/api/pet-intakes")
+        mockMvc.perform(post("/api/pet-intakes").with(csrf())
+                .with(user("integration-manager").roles("MANAGER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(duplicateEmailIntake))
                 .andExpect(status().isConflict());
