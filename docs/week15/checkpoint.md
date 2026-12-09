@@ -2,7 +2,7 @@
 
 ## Branch, continuity, and setup
 
-This cumulative `week15` branch continues the submitted `week14` Pet Clinic application. Existing Pet/Owner CRUD, visit relationships, and atomic new-patient intake remain in place. The project uses Spring Boot `4.1.1`, Spring Security `7.1.1`, Java target `17`, and Maven Wrapper `3.9.16`; the workspace JDK is `21.0.8`. Spring Security and its test support are managed by the Spring Boot parent. JSON serialization follows the Spring Boot 4 Jackson starter.
+This `week15` deliverable adds authentication and authorization to the Pet Clinic application. The project uses Spring Boot `4.1.1`, Spring Security `7.1.1`, Java target `17`, and Maven Wrapper `3.9.16`; the workspace JDK is `21.0.8`. Spring Security and its test support are managed by the Spring Boot parent. JSON serialization follows the Spring Boot 4 Jackson starter.
 
 The application now requires an app database account (default name `webdev2_app`) and a locally supplied `MYSQL_PASSWORD`. Hibernate runs with `ddl-auto=validate`, not auto-update. Before startup, an administrator must create `app_user` and grant the app account only `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on the selected lab database. The MySQL DDL/grant template is [database/week15-security.sql](../../database/week15-security.sql). Replace its password placeholder only in a local/private administrator workflow; never commit a real password or use the application's account as root. If `MYSQL_DATABASE` is changed, use that same schema name in the grant statement.
 
@@ -32,11 +32,11 @@ Run the security and prior CRUD regressions:
 .\mvnw.cmd '-Dtest=SecurityIntegrationTests,Week14ApiIntegrationTests,PetRestApiIntegrationTests' test
 ```
 
-The full Maven suite passed **18 tests, 0 failures, 0 errors** (9 security tests, 3 Week 14 tests, and 6 prior API regressions). The automated tests use isolated H2, not MySQL. The updated Postman collection is [api_tests.json](../../api_tests.json); configure `managerUsername`, `managerPassword`, `readerUsername`, and `readerPassword` as local/secret environment variables, run the manager setup before CRUD, and run the reader role folder after manager CRUD. Its collection script adds the in-memory CSRF token to state-changing requests.
+The full Maven suite passed **18 tests, 0 failures, 0 errors** (9 security tests and 9 existing CRUD/API regressions). The automated tests use isolated H2, not MySQL. The updated Postman collection is [api_tests.json](../../api_tests.json); configure `managerUsername`, `managerPassword`, `readerUsername`, and `readerPassword` as local/secret environment variables, run the manager setup before CRUD, and run the reader role folder after manager CRUD. Its collection script adds the in-memory CSRF token to state-changing requests.
 
 ## API and security contract
 
-See [API.md](../../API.md) for all Week 11–15 endpoints and status codes. Week 15 adds `GET /api/csrf`, `POST /api/login`, `GET /api/me`, and `POST /api/logout`. `GET` APIs require `READER` or `MANAGER`; other `/api/**` methods require `MANAGER`. Login, logout, and other mutations require the current session CSRF token. Anonymous protected requests return JSON `401`; an authenticated role denial returns JSON `403` when the request includes a valid token. An expired session returns a sign-in prompt in the UI rather than a JSON parse error.
+The API contract documents authentication and CRUD endpoints. Week 15 adds `GET /api/csrf`, `POST /api/login`, `GET /api/me`, and `POST /api/logout`. `GET` APIs require `READER` or `MANAGER`; other `/api/**` methods require `MANAGER`. Login, logout, and other mutations require the current session CSRF token. Anonymous protected requests return JSON `401`; an authenticated role denial returns JSON `403` when the request includes a valid token. An expired session returns a sign-in prompt in the UI rather than a JSON parse error.
 
 The UI refreshes the CSRF token after authentication state changes and keeps it in memory. The session cookie is `HttpOnly` and `SameSite=Lax`; secure cookies are enabled via configuration for HTTPS. The frontend doesn't store credentials or session IDs in local storage. All user-visible API messages use text content, not server-provided HTML.
 
@@ -49,7 +49,7 @@ The UI refreshes the CSRF token after authentication state changes and keeps it 
 | Manager mutation and reader denial | API request authorization and role-aware controls | Cases 5–10, browser evidence in [evidence/README.md](./evidence/README.md) |
 | Session login/logout and CSRF lifecycle | Security filter chain, `/api/csrf`, login/logout form flows | Cases 2–3, 9–12 |
 | Safe DB runtime identity | `${MYSQL_USER:webdev2_app}`, schema validation, administrator grant template | [database/week15-security.sql](../../database/week15-security.sql) |
-| Workflow continuity | Existing transactional intake and Week 14 CRUD | Week 14 integration regression included in the targeted suite |
+| Workflow continuity | Existing transactional intake and CRUD | Existing integration regressions included in the targeted suite |
 
 ## Known gaps and defects
 
@@ -60,4 +60,4 @@ The UI refreshes the CSRF token after authentication state changes and keeps it 
 
 ## Changed contract and INFOMAN1 cross-reference
 
-The corresponding INFOMAN1 domain remains the `pet`, `pet_owner`, and `vet_visit` schema; Week 14's atomic intake transaction remains the business operation. Access control is application-level and does not replace least-privilege MySQL grants. The database account provisioning template is app-specific; use it only in the WEBDEV2 lab database and coordinate any shared database access changes with the INFOMAN1 Week 15 owner.
+The corresponding INFOMAN1 domain remains the `pet`, `pet_owner`, and `vet_visit` schema; the atomic intake transaction remains the business operation. Access control is application-level and does not replace least-privilege MySQL grants. The database account provisioning template is app-specific; use it only in the WEBDEV2 lab database and coordinate any shared database access changes with the INFOMAN1 Week 15 owner.

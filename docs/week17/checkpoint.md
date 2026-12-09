@@ -3,7 +3,7 @@
 ## Release state
 
 - Branch: `week17`
-- Base commit/state: `week16` source plus week17 release changes
+- Base commit/state: existing submitted source plus Week 17 release changes
 - GitHub source location: submit the `week17` branch URL
 - Application version: `0.0.1-SNAPSHOT`
 - Artifact: `target/webdev2-0.0.1-SNAPSHOT.jar`
@@ -11,7 +11,7 @@
 - Schema revision: Week 17 MySQL review
 - Deployment/rehearsal: local packaged Spring Boot on `http://localhost:8080`, H2 file database
 
-## Changes since week16
+## Changes in the Week 17 release
 
 - Added public `/api/health` database smoke check.
 - Made CORS origin configurable to one exact environment origin.

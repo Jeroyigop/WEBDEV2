@@ -2,11 +2,11 @@
 
 ## Branch, continuity, and setup
 
-Branch: `week14`, created from the submitted `week13` branch. The cumulative application remains at the repository root.
+Branch: `week14`. The application remains at the repository root.
 
 The local project uses Spring Boot `4.1.1`, Java target `17` (workspace runtime `21.0.8`), and Maven Wrapper `3.9.16`. The MySQL server version remains unverified. The application is configured for MySQL on `localhost:3307`; the password is supplied only through the local `MYSQL_PASSWORD` environment variable.
 
-The matching INFOMAN1 schema and one-time disposable Week 14 fixture are in `C:\Users\User\INFOMAN1\week13\schema.sql`, `C:\Users\User\INFOMAN1\week13\seed.sql`, and `C:\Users\User\INFOMAN1\week14\transactions.sql`. Prepare a fresh disposable `week14_lab` database with the documented INFOMAN1 transaction script before pointing this application at it. Do not run that fixture against `week13` or production; it is intended for a fresh lab database and includes seeded rows.
+The matching INFOMAN1 schema and one-time disposable Week 14 fixture are in the documented INFOMAN1 Week 14 database location. Prepare a fresh disposable `week14_lab` database with the approved transaction script before pointing this application at it. Do not run that fixture against another lab database or production; it is intended for a fresh lab database and includes seeded rows.
 
 ```powershell
 $env:MYSQL_PASSWORD = "<set locally; never commit or share>"
@@ -26,7 +26,7 @@ Browse to `http://localhost:8080/`. Backend APIs and vanilla JS remain at the re
 
 | Requirement | Feature/source | Verification | Result |
 |---|---|---|---|
-| Preserve Week 13 pet listing/detail/filter | `static/app.js`, `PetController`, `PetService` | `PetRestApiIntegrationTests` plus browser empty-state check | Pass on H2 |
+| Preserve pet listing/detail/filter behavior | `static/app.js`, `PetController`, `PetService` | Existing API regressions plus browser empty-state check | Pass on H2 |
 | Create, edit, and delete pets | Pet form/list actions; `/api/pets` POST/PUT/DELETE | Week 14 integration tests and browser create/update | API pass; browser create/update pass |
 | Create, edit, and delete owners | Owner form/list; `/api/owners` POST/PUT/DELETE | Week 14 integration test and browser create/update/delete | API and browser pass on H2 |
 | Populate relationship choices with current records | `loadRelationshipOptions()` uses `/api/pets` and `/api/owners`; `POST /api/visits` submits IDs | Browser visit success; `visitSelectorsUsePersistedIdsAndHistoryBlocksParentDeletion` | Pass on H2 |
@@ -38,7 +38,7 @@ Browse to `http://localhost:8080/`. Backend APIs and vanilla JS remain at the re
 
 ## Executed cases
 
-The focused suite completed with **9 tests, 0 failures, 0 errors**: six Week 13 tests and three Week 14 tests. Detailed case outcomes and browser observations are in [evidence/README.md](./evidence/README.md). These are isolated H2 results; they do not prove MySQL configuration or live SQL state.
+The focused suite completed with **9 tests, 0 failures, 0 errors**: existing API regressions and three Week 14 tests. Detailed case outcomes and browser observations are in [evidence/README.md](./evidence/README.md). These are isolated H2 results; they do not prove MySQL configuration or live SQL state.
 
 ## Known gaps and defects
 

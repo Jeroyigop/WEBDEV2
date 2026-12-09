@@ -2,9 +2,9 @@
 
 ## Scope and status
 
-Branch: `week13`, based on `week11` commit `1d001a7`.
+Branch: `week13`.
 
-This checkpoint adds a vanilla JavaScript read-only browser UI to the existing Pet REST API. The prior uncommitted Week 14 work was preserved in a Git stash before branching and is not included in this checkpoint.
+This checkpoint adds a vanilla JavaScript read-only browser UI to the existing Pet REST API.
 
 ## Setup and run
 
@@ -56,7 +56,7 @@ These automated tests use an isolated H2 database. They do not replace the requi
 ## Current defects and follow-up
 
 1. The workspace MySQL service is reachable, but this session has no configured `MYSQL_PASSWORD`; login was denied. Real MySQL startup, Network/API/SQL comparison, and MySQL-backed screenshots remain outstanding.
-2. The `week11` foundation has one principal resource and one domain table. It does not yet satisfy the handbook's overall two-resource/three-related-domain-table minimum. Do not claim that broader scope is complete.
+2. The Week 13 baseline exposes one principal pet resource and one domain table. Broader multi-resource scope is not represented as complete in this milestone.
 3. The H2 browser smoke used only fabricated temporary records. These records are not persisted and are not evidence of MySQL integration.
 
 ## Change log

@@ -3,7 +3,7 @@
 ## Release identity
 
 - Branch: `week17`
-- Base: cumulative `week16`
+- Base: the existing submitted application
 - Application version: `0.0.1-SNAPSHOT`
 - Java: target 17; rehearsal JDK 21.0.8
 - Spring Boot: 4.1.1

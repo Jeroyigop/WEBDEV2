@@ -6,9 +6,9 @@ No screenshots, session cookies, CSRF tokens, real credentials, or password hash
 
 `SecurityIntegrationTests` executes real Spring Security form login and session handling with test-only accounts and H2. It verifies anonymous `401`, valid/invalid authentication, BCrypt matching, reader access and valid-CSRF role denial, manager CRUD success, missing/invalid-CSRF rejection, login CSRF rejection, and logout invalidation. The detailed requests, response codes, identities, and persisted-row outcomes are recorded in [security_tests.md](../security_tests.md).
 
-Week 14's `Week14ApiIntegrationTests` and the earlier `PetRestApiIntegrationTests` are included in the targeted run to verify secured CRUD and the atomic intake did not regress. Those test classes use independent in-memory H2 databases. This does not demonstrate MySQL grants, MySQL persistence, or a live SQL rollback.
+The existing CRUD and `PetRestApiIntegrationTests` suites are included in the targeted run to verify secured CRUD and atomic intake did not regress. Those test classes use independent in-memory H2 databases. This does not demonstrate MySQL grants, MySQL persistence, or a live SQL rollback.
 
-The complete Maven suite passed **18 tests, 0 failures, 0 errors** on this branch: 9 security tests, 3 Week 14 integration tests, and 6 Pet API regressions.
+The complete Maven suite passed **18 tests, 0 failures, 0 errors** on this branch: 9 security tests and 9 existing CRUD/API regressions.
 
 ## Local UI evidence
 

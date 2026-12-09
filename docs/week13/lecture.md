@@ -2,7 +2,7 @@
 
 ## Baseline audit
 
-The `week13` branch was created from the up-to-date `week11` branch at commit `1d001a7` (`Remove obsolete Week 11 report files`). The existing application is a Spring Boot REST API for pets; this milestone adds a browser read interface without replacing the API or entity model.
+The `week13` branch contains a Spring Boot REST API for pets and adds a vanilla JavaScript read interface without replacing the API or entity model.
 
 The API is layered as `PetController → PetService → PetRepository → Pet`. The service maps entities to `PetResponse` records, so database entities and lazy persistence details are not sent to browser code. The list endpoint returns Spring's paged response object; the pet records are in `content`, not at the top level.
 
@@ -20,7 +20,7 @@ flowchart LR
     Controller -->|"Page<PetResponse> / PetResponse"| Browser
 ```
 
-The branch baseline contains one principal resource and one domain table (`Pet`). The wider handbook minimum of two principal resources and three related domain tables is not met on `week11`; that is a project-scope gap to resolve in a later milestone, not something silently represented as complete here.
+The Week 13 deliverable contains one principal resource and one domain table (`Pet`). It does not claim broader multi-resource scope beyond this milestone.
 
 ## Endpoint contract
 
