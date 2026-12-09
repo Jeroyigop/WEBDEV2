@@ -44,12 +44,6 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "The request conflicts with an existing resource.", null);
     }
 
-    @ExceptionHandler(PetRequestValidationException.class)
-    public ResponseEntity<ErrorResponse> handleRequestValidation(PetRequestValidationException exception) {
-        return error(HttpStatus.BAD_REQUEST, "Request validation failed.",
-                List.of(new ApiFieldError(exception.getField(), exception.getMessage())));
-    }
-
     @ExceptionHandler(CatalogRequestValidationException.class)
     public ResponseEntity<ErrorResponse> handleCatalogRequestValidation(CatalogRequestValidationException exception) {
         return error(HttpStatus.BAD_REQUEST, "Request validation failed.",
