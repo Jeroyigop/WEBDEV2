@@ -156,6 +156,12 @@ Deletes the pet with the specified numeric ID. No request body.
 
 Responses: `204 No Content` when deleted; `404 Not Found` when the ID does not exist; `400 Bad Request` for an invalid ID; `500 Internal Server Error` for unexpected errors.
 
+## Browser read interface
+
+The vanilla JavaScript frontend is served by Spring Boot at `http://localhost:8080/`. It reads the paginated pet list from `GET /api/pets?page={page}&size=10` and loads a selected pet with `GET /api/pets/{id}`. The list response is a Spring `Page<PetResponse>`; records are in its `content` array.
+
+The browser uses the page's current origin as its API base by default. When the frontend and API are served from the same origin, CORS does not apply. If you serve the frontend from a separate development origin, configure the public API base in `index.html` and make sure that exact origin is allowed by `WebConfig`.
+
 ## Validation and CORS
 
 Request DTOs use Bean Validation and controller request bodies are validated with `@Valid`. The global exception handler returns the same `ErrorResponse` structure for validation, not-found, conflict, malformed-body, and unexpected errors.
