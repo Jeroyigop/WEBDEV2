@@ -2,7 +2,7 @@
 
 ## Feature-complete status
 
-The cumulative application retains Week 14 CRUD/intake and Week 15 authentication/authorization. Week 16 adds:
+The Week 16 release adds:
 
 - Three isolated service/business-rule unit tests.
 - Five API/security tests using the real security filter chain.
