@@ -4,14 +4,7 @@
 
 The browser list, detail, empty-filter, missing-ID, and simulated API-failure states were exercised against a temporary H2-backed Spring Boot process using fabricated `W13-QA-*` records. Browser resource records showed list `GET` → `200`, detail `GET /api/pets/1` → `200`, empty species filter → `200`, and missing ID `GET /api/pets/999999` → `404`. The interface displayed “Pet not found.” A browser-intercepted `503` displayed the API error message. These are UI/API smoke checks only, not MySQL evidence.
 
-H2-only UI captures:
-
-- `browser-list-h2-smoke.png`
-- `browser-detail-h2-smoke.png`
-- `browser-empty-h2-smoke.png`
-- `browser-not-found-h2-smoke.png`
-- `browser-api-failure-h2-smoke.png` (the `503` was intentionally intercepted in the browser)
-- [browser-network-h2-smoke.md](./browser-network-h2-smoke.md) records request URLs, statuses, and the matching API/UI values.
+Screenshots were removed from this folder. [browser-network-h2-smoke.md](./browser-network-h2-smoke.md) retains the H2-only request URLs, statuses, and matching API/UI observations.
 
 ## MySQL evidence still required
 
