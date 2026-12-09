@@ -66,7 +66,7 @@ public class PetService {
 
     public PetResponse create(CreatePetRequest request) {
         if (petRepository.existsByMicrochipNumber(request.microchipNumber())) {
-            throw new PetConflictException("A pet with that microchip number already exists.");
+            throw new ResourceConflictException("A pet with that microchip number already exists.");
         }
 
         Pet pet = new Pet(request.microchipNumber(), request.name(), request.species(), request.breed());
@@ -109,10 +109,14 @@ public class PetService {
     }
 
     public void delete(Long id) {
-        if (!petRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Pet with ID " + id + " was not found.");
+        Pet pet = petRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Pet with ID " + id + " was not found."));
+        try {
+            petRepository.delete(pet);
+            petRepository.flush();
+        } catch (DataIntegrityViolationException exception) {
+            throw new ResourceConflictException("Pet has visit history and cannot be deleted.");
         }
-        petRepository.deleteById(id);
     }
 
     private PetResponse toResponse(Pet pet) {
@@ -123,7 +127,7 @@ public class PetService {
         try {
             return petRepository.saveAndFlush(pet);
         } catch (DataIntegrityViolationException exception) {
-            throw new PetConflictException("A pet conflicts with an existing microchip number.");
+            throw new ResourceConflictException("A pet conflicts with an existing microchip number.");
         }
     }
 
@@ -142,7 +146,7 @@ public class PetService {
 
     private void ensureMicrochipAvailable(String microchipNumber, Long petId) {
         if (petRepository.existsByMicrochipNumberAndIdNot(microchipNumber, petId)) {
-            throw new PetConflictException("A pet with that microchip number already exists.");
+            throw new ResourceConflictException("A pet with that microchip number already exists.");
         }
     }
 

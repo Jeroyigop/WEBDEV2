@@ -31,8 +31,8 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.NOT_FOUND, exception.getMessage(), null);
     }
 
-    @ExceptionHandler(PetConflictException.class)
-    public ResponseEntity<ErrorResponse> handleConflict(PetConflictException exception) {
+    @ExceptionHandler(ResourceConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(ResourceConflictException exception) {
         return error(HttpStatus.CONFLICT, exception.getMessage(), null);
     }
 

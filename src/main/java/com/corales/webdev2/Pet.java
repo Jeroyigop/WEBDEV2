@@ -16,19 +16,19 @@ public class Pet {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "microchip_number", unique = true, nullable = false)
+    @Column(name = "microchip_number", unique = true, nullable = false, length = 50)
     @NotBlank
     private String microchipNumber;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     @NotBlank
     private String name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 80)
     @NotBlank
     private String species;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     @NotBlank
     private String breed;
 

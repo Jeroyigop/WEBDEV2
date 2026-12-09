@@ -15,74 +15,176 @@
       <span class="brand-mark" aria-hidden="true">P</span>
       <span>Pet Registry</span>
     </a>
-    <span class="header-note">Connected to your clinic API</span>
+    <span class="header-note">Clinic records · connected to the REST API</span>
   </header>
 
   <main class="page-shell">
     <section class="intro">
       <p class="eyebrow">Companion care records</p>
       <h1>Every pet, in one place.</h1>
-      <p class="intro-copy">Browse the registry and open a record to see its details.</p>
+      <p class="intro-copy">Manage pets and owners, link visits to current records, and register new-patient intake as one transaction.</p>
     </section>
 
-    <section class="workspace" aria-label="Pet records">
-      <section class="panel records-panel" aria-labelledby="records-heading">
+    <div class="dashboard-grid">
+      <section class="panel" aria-labelledby="pets-heading">
         <div class="panel-heading">
-          <div>
-            <p class="eyebrow">Registry</p>
-            <h2 id="records-heading">Pets</h2>
-          </div>
+          <div><p class="eyebrow">Registry</p><h2 id="pets-heading">Pets</h2></div>
           <button class="button button-secondary" id="refresh-button" type="button">Refresh</button>
         </div>
-
         <form class="filter-form" id="filter-form">
           <label for="species-filter">Filter by species</label>
           <div class="filter-controls">
-            <input id="species-filter" name="species" type="search" autocomplete="off"
-              placeholder="For example, Rabbit">
+            <input id="species-filter" name="species" type="search" autocomplete="off" placeholder="For example, Rabbit">
             <button class="button button-primary" type="submit">Apply</button>
             <button class="button button-quiet" id="clear-filter-button" type="button">Clear</button>
           </div>
         </form>
-
         <p class="status-message" id="list-status" role="status" aria-live="polite">Loading pets…</p>
-        <ul class="pet-list" id="pet-list" aria-busy="true"></ul>
-
+        <ul class="record-list" id="pet-list" aria-busy="true"></ul>
         <nav class="pagination" aria-label="Pet list pages">
           <button class="button button-quiet" id="previous-button" type="button" disabled>Previous</button>
           <span id="page-indicator">Page 1</span>
           <button class="button button-quiet" id="next-button" type="button" disabled>Next</button>
         </nav>
-      </section>
-
-      <section class="panel detail-panel" aria-labelledby="detail-heading">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">Selected record</p>
-            <h2 id="detail-heading">Pet details</h2>
-          </div>
-          <span class="detail-badge" aria-hidden="true">ID</span>
-        </div>
-
         <form class="lookup-form" id="lookup-form">
-          <label for="pet-id">Look up by pet ID</label>
+          <label for="pet-id">Look up pet details by ID</label>
           <div class="filter-controls">
-            <input id="pet-id" name="id" type="number" min="1" step="1" inputmode="numeric"
-              placeholder="Enter an ID" required>
+            <input id="pet-id" name="id" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter an ID" required>
             <button class="button button-primary" type="submit">Find pet</button>
           </div>
         </form>
-
-        <p class="status-message detail-status" id="detail-status" role="status" aria-live="polite">
-          Select a pet or enter its ID.
-        </p>
+        <p class="status-message" id="detail-status" role="status" aria-live="polite">Select a pet or enter its ID.</p>
         <dl class="detail-list" id="detail-list"></dl>
       </section>
-    </section>
+
+      <section class="panel" aria-labelledby="pet-form-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Persisted CRUD</p><h2 id="pet-form-heading">Add a pet</h2></div>
+        </div>
+        <form id="pet-form" class="data-form">
+          <label for="pet-microchip">Microchip number</label>
+          <input id="pet-microchip" name="microchipNumber" maxlength="50" required>
+          <label for="pet-name">Pet name</label>
+          <input id="pet-name" name="name" maxlength="100" required>
+          <label for="pet-species">Species</label>
+          <input id="pet-species" name="species" maxlength="80" required>
+          <label for="pet-breed">Breed</label>
+          <input id="pet-breed" name="breed" maxlength="100" required>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Create pet</button>
+            <button class="button button-quiet" id="cancel-pet-edit" type="button" hidden>Cancel edit</button>
+          </div>
+          <p class="status-message" id="pet-form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="owners-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Second principal resource</p><h2 id="owners-heading">Owners</h2></div>
+          <button class="button button-secondary" id="refresh-owners" type="button">Refresh</button>
+        </div>
+        <p class="status-message" id="owner-list-status" role="status" aria-live="polite">Loading owners…</p>
+        <ul class="record-list" id="owner-list" aria-busy="true"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="owner-form-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Persisted CRUD</p><h2 id="owner-form-heading">Add an owner</h2></div>
+        </div>
+        <form id="owner-form" class="data-form">
+          <label for="owner-name">Full name</label>
+          <input id="owner-name" name="fullName" maxlength="100" required>
+          <label for="owner-email">Email</label>
+          <input id="owner-email" name="email" type="email" maxlength="254" required>
+          <label for="owner-phone">Phone <span class="optional">(optional)</span></label>
+          <input id="owner-phone" name="phone" type="tel" maxlength="30">
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Create owner</button>
+            <button class="button button-quiet" id="cancel-owner-edit" type="button" hidden>Cancel edit</button>
+          </div>
+          <p class="status-message" id="owner-form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="visits-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Relationship records</p><h2 id="visits-heading">Vet visits</h2></div>
+          <button class="button button-secondary" id="refresh-visits" type="button">Refresh</button>
+        </div>
+        <p class="status-message" id="visit-list-status" role="status" aria-live="polite">Loading visits…</p>
+        <ul class="record-list" id="visit-list" aria-busy="true"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="visit-form-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">API-backed relationship selector</p><h2 id="visit-form-heading">Record a visit</h2></div>
+        </div>
+        <form id="visit-form" class="data-form">
+          <label for="visit-pet">Pet</label>
+          <select id="visit-pet" name="petId" required><option value="">Loading pets…</option></select>
+          <label for="visit-owner">Owner</label>
+          <select id="visit-owner" name="ownerId" required><option value="">Loading owners…</option></select>
+          <label for="visit-at">Visit date and time</label>
+          <input id="visit-at" name="visitAt" type="datetime-local" required>
+          <label for="visit-type">Visit type</label>
+          <input id="visit-type" name="visitType" maxlength="80" required>
+          <label for="visit-notes">Notes <span class="optional">(optional)</span></label>
+          <textarea id="visit-notes" name="notes" maxlength="500" rows="3"></textarea>
+          <label for="visit-fee">Fee</label>
+          <input id="visit-fee" name="fee" type="number" min="0" max="999999.99" step="0.01" value="0.00" required>
+          <div class="form-actions"><button class="button button-primary" type="submit">Save visit</button></div>
+          <p class="status-message" id="visit-form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel intake-panel" aria-labelledby="intake-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Atomic business workflow</p><h2 id="intake-heading">New-patient intake</h2></div>
+        </div>
+        <p class="form-hint">One API request creates the pet, its new owner, and the first visit together. If any record fails validation, the service rolls back the complete intake.</p>
+        <form id="intake-form" class="data-form form-grid">
+          <fieldset>
+            <legend>Pet</legend>
+            <label for="intake-microchip">Microchip number</label>
+            <input id="intake-microchip" name="microchipNumber" maxlength="50" required>
+            <label for="intake-pet-name">Pet name</label>
+            <input id="intake-pet-name" name="name" maxlength="100" required>
+            <label for="intake-species">Species</label>
+            <input id="intake-species" name="species" maxlength="80" required>
+            <label for="intake-breed">Breed</label>
+            <input id="intake-breed" name="breed" maxlength="100" required>
+          </fieldset>
+          <fieldset>
+            <legend>New owner</legend>
+            <label for="intake-owner-name">Full name</label>
+            <input id="intake-owner-name" name="fullName" maxlength="100" required>
+            <label for="intake-owner-email">Email</label>
+            <input id="intake-owner-email" name="email" type="email" maxlength="254" required>
+            <label for="intake-owner-phone">Phone <span class="optional">(optional)</span></label>
+            <input id="intake-owner-phone" name="phone" type="tel" maxlength="30">
+          </fieldset>
+          <fieldset>
+            <legend>First visit</legend>
+            <label for="intake-visit-at">Visit date and time</label>
+            <input id="intake-visit-at" name="visitAt" type="datetime-local" required>
+            <label for="intake-visit-type">Visit type</label>
+            <input id="intake-visit-type" name="visitType" maxlength="80" value="Initial examination" required>
+            <label for="intake-notes">Notes <span class="optional">(optional)</span></label>
+            <textarea id="intake-notes" name="notes" maxlength="500" rows="3"></textarea>
+            <label for="intake-fee">Fee</label>
+            <input id="intake-fee" name="fee" type="number" min="0" max="999999.99" step="0.01" value="0.00" required>
+          </fieldset>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Register intake atomically</button>
+          </div>
+          <p class="status-message" id="intake-form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
 
     <footer class="page-footer">
-      <span>Read-only browser interface</span>
-      <span>Data is provided by the Pet REST API</span>
+      <span>All changes are sent to the Spring Boot API.</span>
+      <span>MySQL remains the persistent source of truth.</span>
     </footer>
   </main>
 </body>

@@ -154,13 +154,102 @@ Responses: `200 OK` with the updated `PetResponse`; `400 Bad Request` for invali
 
 Deletes the pet with the specified numeric ID. No request body.
 
-Responses: `204 No Content` when deleted; `404 Not Found` when the ID does not exist; `400 Bad Request` for an invalid ID; `500 Internal Server Error` for unexpected errors.
+Responses: `204 No Content` when deleted; `404 Not Found` when the ID does not exist; `409 Conflict` when visit history references the pet; `400 Bad Request` for an invalid ID; `500 Internal Server Error` for unexpected errors. Visit history is not cascade-deleted.
 
-## Browser read interface
+## Owners
 
-The vanilla JavaScript frontend is served by Spring Boot at `http://localhost:8080/`. It reads the paginated pet list from `GET /api/pets?page={page}&size=10` and loads a selected pet with `GET /api/pets/{id}`. The list response is a Spring `Page<PetResponse>`; records are in its `content` array.
+Owner responses expose `id`, `fullName`, `email`, and `phone`; JPA entities are not serialized.
 
-The browser uses the page's current origin as its API base by default. When the frontend and API are served from the same origin, CORS does not apply. If you serve the frontend from a separate development origin, configure the public API base in `index.html` and make sure that exact origin is allowed by `WebConfig`.
+### List owners
+
+`GET /api/owners?page=0&size=20`
+
+Returns a Spring `Page<OwnerResponse>` with records in `content`. `page` is zero-based; `size` is at least 1 and capped at 100. Responses: `200 OK`, including an empty page; `400 Bad Request` for invalid pagination.
+
+### Get an owner
+
+`GET /api/owners/{id}`
+
+Responses: `200 OK` with `OwnerResponse`; `400 Bad Request` for an invalid ID; `404 Not Found` for an absent owner.
+
+### Create an owner
+
+`POST /api/owners`
+
+Request JSON:
+
+```json
+{
+  "fullName": "Mika Santos",
+  "email": "mika@example.test",
+  "phone": "09170000001"
+}
+```
+
+`fullName` is required (max 100 characters), `email` is required and valid (max 254 characters, unique), and `phone` is optional (max 30 characters). Responses: `201 Created` with an `OwnerResponse` and `Location`; `400 Bad Request` with field errors; `409 Conflict` for a duplicate email.
+
+### Replace an owner
+
+`PUT /api/owners/{id}`
+
+Requires the complete editable representation: `fullName`, `email`, and `phone` (use `null` for no phone). Responses: `200 OK` with the updated `OwnerResponse`; `400 Bad Request`; `404 Not Found`; `409 Conflict` for an email already used by another owner.
+
+### Delete an owner
+
+`DELETE /api/owners/{id}`
+
+Responses: `204 No Content` on deletion; `404 Not Found` if absent; `409 Conflict` when visit history references the owner. Visit history is not cascade-deleted.
+
+## Vet visits and relationship selection
+
+`GET /api/visits?page=0&size=20` returns a page of `VetVisitResponse` records. The response includes visit data and the `petId`, `petName`, `ownerId`, and `ownerName` related values. The browser obtains pet and owner options from the current `GET /api/pets` and `GET /api/owners` pages; it submits numeric IDs rather than display labels or hard-coded foreign keys.
+
+`POST /api/visits` records a visit for an existing pet and owner:
+
+```json
+{
+  "petId": 1,
+  "ownerId": 1,
+  "visitAt": "2026-12-08T10:00:00",
+  "visitType": "Examination",
+  "notes": "Routine check",
+  "fee": 250.00
+}
+```
+
+`visitAt` is an ISO local date-time, `visitType` is required (max 80 characters), `notes` is optional (max 500 characters), and `fee` is required and nonnegative (up to 6 integer and 2 fraction digits). Responses: `201 Created`; `400 Bad Request` with field errors; `404 Not Found` if either referenced record is absent.
+
+## Atomic new-patient intake
+
+`POST /api/pet-intakes` creates a pet, a new owner, and their first visit in a single service-level transaction:
+
+```json
+{
+  "pet": {
+    "microchipNumber": "W14-CHIP-001",
+    "name": "Clover",
+    "species": "Rabbit",
+    "breed": "Holland Lop"
+  },
+  "owner": {
+    "fullName": "Mika Santos",
+    "email": "mika@example.test",
+    "phone": "09170000001"
+  },
+  "visitAt": "2026-12-08T10:00:00",
+  "visitType": "Initial examination",
+  "notes": "New-patient intake",
+  "fee": 250.00
+}
+```
+
+Responses: `201 Created` with `PetIntakeResponse` containing `pet`, `owner`, and `visit`; `400 Bad Request` with validation errors; `409 Conflict` if the microchip or email already exists. Pet, owner, and visit inserts are flushed within `PetIntakeService.register`, which is `@Transactional`. A database constraint failure escapes as a conflict so Spring rolls back the complete operation; no partial intake is returned as success.
+
+## Week 14 browser CRUD interface
+
+The vanilla JavaScript frontend is served by Spring Boot at `http://localhost:8080/`. It supports pet and owner create/list/detail/update/delete, lists visits, and uses backend-loaded pet and owner selectors when recording a visit. `PUT` sends a complete editable representation; the existing Pet API `PATCH` changes only supplied fields. Deletes require browser confirmation, handle the API's `204` response without parsing JSON, and display `409` if visit history prevents removal. New-patient intake submits one request to `/api/pet-intakes`, not independent pet/owner/visit writes.
+
+The browser uses the page's current origin as its API base by default. When the frontend and API are served from the same origin, CORS does not apply. If you serve the frontend from a separate development origin, configure the public API base in `index.html` and make sure that exact origin is allowed by `WebConfig`. Request failures preserve form contents; HTML error pages are not inserted into the DOM.
 
 ## Validation and CORS
 

@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "80bd0e12-d725-4575-91c3-2b47fee17f82",
-    "name": "Week11 - WEBDEV2 Pet API",
-    "description": "Week 11 validation, error handling, CORS, pagination, filtering, and CRUD checks.",
+    "name": "WEBDEV2 Pet Clinic API - Week 11 and 14",
+    "description": "Pet API regression plus Week 14 owner CRUD, visit relationships, and atomic new-patient intake checks.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -260,11 +260,294 @@
         "method": "DELETE",
         "url": "{{baseUrl}}/api/pets/{{petId}}"
       }
+    },
+    {
+      "name": "Week 14 - Owner CRUD and atomic intake",
+      "item": [
+        {
+          "name": "Create owner",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('ownerEmail', 'w14-owner-' + Date.now() + '@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Owner created with 201', function () { pm.response.to.have.status(201); const owner = pm.response.json(); pm.expect(owner.email).to.eql(pm.collectionVariables.get('ownerEmail')); pm.collectionVariables.set('ownerId', owner.id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Week 14 Owner\",\n  \"email\": \"{{ownerEmail}}\",\n  \"phone\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/owners"
+          }
+        },
+        {
+          "name": "Replace owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Complete owner representation replaced', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().fullName).to.eql('Week 14 Owner Updated'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Week 14 Owner Updated\",\n  \"email\": \"{{ownerEmail}}\",\n  \"phone\": \"09170000014\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/owners/{{ownerId}}"
+          }
+        },
+        {
+          "name": "Delete owner without visit history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unused owner deleted with empty 204', function () { pm.response.to.have.status(204); pm.expect(pm.response.text()).to.eql(''); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/owners/{{ownerId}}"
+          }
+        },
+        {
+          "name": "Create owner for visit relation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('visitOwnerEmail', 'w14-visit-owner-' + Date.now() + '@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Relationship owner created', function () { pm.response.to.have.status(201); pm.collectionVariables.set('visitOwnerId', pm.response.json().id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Visit Owner\",\n  \"email\": \"{{visitOwnerEmail}}\",\n  \"phone\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/owners"
+          }
+        },
+        {
+          "name": "Create pet for visit relation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('visitMicrochip', 'W14-VISIT-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Relationship pet created', function () { pm.response.to.have.status(201); pm.collectionVariables.set('visitPetId', pm.response.json().id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"microchipNumber\": \"{{visitMicrochip}}\",\n  \"name\": \"Visit Pet\",\n  \"species\": \"Cat\",\n  \"breed\": \"Domestic\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pets"
+          }
+        },
+        {
+          "name": "Create visit with selected pet and owner IDs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Visit links the selected records', function () { pm.response.to.have.status(201); const visit = pm.response.json(); pm.expect(visit.petId).to.eql(Number(pm.collectionVariables.get('visitPetId'))); pm.expect(visit.ownerId).to.eql(Number(pm.collectionVariables.get('visitOwnerId'))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"petId\": {{visitPetId}},\n  \"ownerId\": {{visitOwnerId}},\n  \"visitAt\": \"2026-12-08T10:00:00\",\n  \"visitType\": \"Examination\",\n  \"notes\": \"Relationship selector check\",\n  \"fee\": 250.00\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/visits"
+          }
+        },
+        {
+          "name": "Pet with visit history - delete conflict",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('History prevents delete with 409', function () { pm.response.to.have.status(409); pm.expect(pm.response.json().message).to.include('visit history'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/pets/{{visitPetId}}"
+          }
+        },
+        {
+          "name": "Owner with visit history - delete conflict",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('History prevents delete with 409', function () { pm.response.to.have.status(409); pm.expect(pm.response.json().message).to.include('visit history'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/owners/{{visitOwnerId}}"
+          }
+        },
+        {
+          "name": "Atomic intake success",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const stamp = Date.now();",
+                  "pm.collectionVariables.set('intakeMicrochip', 'W14-INTAKE-' + stamp);",
+                  "pm.collectionVariables.set('intakeEmail', 'w14-intake-' + stamp + '@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Intake returns all three created resources', function () { pm.response.to.have.status(201); const result = pm.response.json(); pm.expect(result.pet.microchipNumber).to.eql(pm.collectionVariables.get('intakeMicrochip')); pm.expect(result.owner.email).to.eql(pm.collectionVariables.get('intakeEmail')); pm.expect(result.visit.petId).to.eql(result.pet.id); pm.expect(result.visit.ownerId).to.eql(result.owner.id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pet\": { \"microchipNumber\": \"{{intakeMicrochip}}\", \"name\": \"Intake Pet\", \"species\": \"Rabbit\", \"breed\": \"Holland Lop\" },\n  \"owner\": { \"fullName\": \"Intake Owner\", \"email\": \"{{intakeEmail}}\", \"phone\": null },\n  \"visitAt\": \"2026-12-08T11:00:00\",\n  \"visitType\": \"Initial examination\",\n  \"notes\": \"API collection intake\",\n  \"fee\": 250.00\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pet-intakes"
+          }
+        },
+        {
+          "name": "Atomic intake duplicate owner - rollback conflict",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('rollbackMicrochip', 'W14-ROLLBACK-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate owner causes 409 and transaction rollback', function () { pm.response.to.have.status(409); pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pet\": { \"microchipNumber\": \"{{rollbackMicrochip}}\", \"name\": \"Rollback Candidate\", \"species\": \"Dog\", \"breed\": \"Beagle\" },\n  \"owner\": { \"fullName\": \"Duplicate Owner\", \"email\": \"{{intakeEmail}}\", \"phone\": null },\n  \"visitAt\": \"2026-12-08T12:00:00\",\n  \"visitType\": \"Initial examination\",\n  \"notes\": null,\n  \"fee\": 0.00\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pet-intakes"
+          }
+        }
+      ]
     }
   ],
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },
     { "key": "petId", "value": "" },
-    { "key": "microchipNumber", "value": "" }
+    { "key": "microchipNumber", "value": "" },
+    { "key": "ownerId", "value": "" },
+    { "key": "ownerEmail", "value": "" },
+    { "key": "visitOwnerId", "value": "" },
+    { "key": "visitOwnerEmail", "value": "" },
+    { "key": "visitPetId", "value": "" },
+    { "key": "visitMicrochip", "value": "" },
+    { "key": "intakeMicrochip", "value": "" },
+    { "key": "intakeEmail", "value": "" },
+    { "key": "rollbackMicrochip", "value": "" }
   ]
 }
