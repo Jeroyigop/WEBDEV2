@@ -2,7 +2,7 @@
 
 ## Baseline and domain continuity
 
-This milestone continues the Pet Registry interface and API from `week13`. The corresponding INFOMAN1 domain is the clinic schema: `pet`, `pet_owner`, and `vet_visit`. `Pet` and `PetOwner` are the two principal CRUD resources; visits preserve the relationship and history between them. The implementation uses the same table and column names as INFOMAN1 Week 13 and the intake workflow documented in INFOMAN1 Week 14.
+The Week 14 Pet Registry interface and API cover the clinic schema: `pet`, `pet_owner`, and `vet_visit`. `Pet` and `PetOwner` are the two principal CRUD resources; visits preserve relationship and history. The implementation uses the reviewed schema and the Week 14 intake workflow.
 
 The browser is served by Spring Boot. It submits JSON to controllers, which call services and Spring Data repositories. Only response DTOs leave the service boundary; entities and lazy relationships are not serialized. MySQL remains the intended persistent database. Automated tests and the local browser walkthrough in this workspace used isolated H2, so those results are not presented as MySQL evidence.
 
@@ -77,7 +77,7 @@ The pet microchip and owner email unique indexes are the concurrency controls fo
 
 ## Executed diagnosis and remaining evidence
 
-The targeted Maven suite passed **9 tests**: six Week 13 regressions and three Week 14 API integration tests. The Week 14 tests exercised pet and owner CRUD, invalid input (`400`), missing resources (`404`), successful deletes (`204`), relationship selection, FK conflicts (`409`), intake success (`201`), and duplicate-email rollback (`409` with no partial pet or visit). They ran against isolated H2.
+The targeted Maven suite passed **9 tests**: existing API regressions and three Week 14 API integration tests. The Week 14 tests exercised pet and owner CRUD, invalid input (`400`), missing resources (`404`), successful deletes (`204`), relationship selection, FK conflicts (`409`), intake success (`201`), and duplicate-email rollback (`409` with no partial pet or visit). They ran against isolated H2.
 
 A temporary H2-backed browser run also confirmed the empty-list state, pet create (`201`), edit (`PUT 200`) and unused-record delete (`204`), owner create (`201`), edit (`PUT 200`) and unused-record delete (`204`), API-populated pet/owner selection, visit create (`201`), history-protected delete (`409`), intake success (`201`), and duplicate-owner intake failure (`409`). Actual browser request/response records with methods, mutation payloads, and codes are listed in [evidence/README.md](./evidence/README.md); the failed intake form retained its values and the rolled-back pet did not appear in the reloaded list. After stopping the server, Refresh surfaced `ERR_CONNECTION_REFUSED`, displayed a recoverable connection message, and cleared the list's busy state. These results validate application/UI behavior, not MySQL storage.
 

@@ -10,7 +10,7 @@ Command:
 .\mvnw.cmd '-Dtest=PetRestApiIntegrationTests,Week14ApiIntegrationTests' test
 ```
 
-Result: **9 tests, 0 failures, 0 errors** (6 Week 13 regression tests and 3 Week 14 integration tests). Database: H2 (`week14-pet-clinic` for the Week 14 test class).
+Result: **9 tests, 0 failures, 0 errors** (existing API regressions and 3 Week 14 integration tests). Database: H2 (`week14-pet-clinic` for the Week 14 test class).
 
 | Case | Request/operation | Observed result |
 |---|---|---|
